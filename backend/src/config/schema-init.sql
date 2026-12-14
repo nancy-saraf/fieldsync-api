@@ -1,7 +1,4 @@
-CREATE DATABASE IF NOT EXISTS fieldsync_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_0900_ai_ci;
-
+CREATE DATABASE IF NOT EXISTS fieldsync_db;
 USE fieldsync_db;
 
 SET NAMES utf8mb4;
@@ -236,21 +233,22 @@ CREATE TABLE IF NOT EXISTS auditRecords (
 
 INSERT INTO branches (id, name, code, region, status, createdAt, updatedAt)
 VALUES
-  ('branch_01HJK', 'North Hub', 'BR-NORTH', 'Region North', 'Active', NOW(), NOW()),
-  ('branch_02SOU', 'South Center', 'BR-SOUTH', 'Region South', 'Active', NOW(), NOW())
+  ('b1111111-1111-4111-a111-111111111111', 'North Hub', 'BR-NORTH', 'Region North', 'Active', NOW(), NOW()),
+  ('b2222222-2222-4222-a222-222222222222', 'South Center', 'BR-SOUTH', 'Region South', 'Active', NOW(), NOW())
 ON DUPLICATE KEY UPDATE name = VALUES(name), region = VALUES(region), status = VALUES(status);
 
 INSERT INTO users
   (id, branchId, email, passwordHash, fullName, role, isActive, status, createdAt, updatedAt)
 VALUES
-  ('user_staff_01', 'branch_01HJK', 'sarah.office@fieldsync.com', '$2b$10$X8H.hYg3K...', 'Sarah Connor', 'OfficeStaff', TRUE, 'Active', NOW(), NOW()),
-  ('user_eng_01', 'branch_01HJK', 'dan.engineer@fieldsync.com', '$2b$10$X8H.hYg3K...', 'Dan Smith', 'FieldEngineer', TRUE, 'Active', NOW(), NOW())
+  ('11111111-1111-4111-a111-111111111111', 'b1111111-1111-4111-a111-111111111111', 'sarah.office@fieldsync.com', '$2b$10$X8H.hYg3K...', 'Sarah Connor', 'OfficeStaff', TRUE, 'Active', NOW(), NOW()),
+  ('22222222-2222-4222-a222-222222222222', 'b1111111-1111-4111-a111-111111111111', 'dan.engineer@fieldsync.com', '$2b$10$X8H.hYg3K...', 'Dan Smith', 'FieldEngineer', TRUE, 'Active', NOW(), NOW()),
+  ('33333333-3333-4333-a333-333333333333', 'b2222222-2222-4222-a222-222222222222', 'maria.lopez@fieldsync.com', '$2b$10$X8H.hYg3K...', 'Maria Lopez', 'OfficeStaff', TRUE, 'Active', NOW(), NOW())
 ON DUPLICATE KEY UPDATE email = VALUES(email), fullName = VALUES(fullName), role = VALUES(role), status = VALUES(status);
 
 INSERT INTO customers
   (id, branchId, customerNumber, name, contactEmail, phone, status, createdAt, updatedAt)
 VALUES
-  ('cust_01HJN', 'branch_01HJK', 'CUST-2026-0001', 'Acme Corporation', 'billing@acme.com', '+1-555-019-2834', 'Active', NOW(), NOW()),
-  ('cust_02JDO', 'branch_01HJK', 'CUST-2026-0002', 'Jane Doe', 'jane.doe@gmail.com', '+1-555-014-9988', 'unActive', NOW(), NOW()),
-  ('cust_03JMI', 'branch_02SOU', 'CUST-2026-0003', 'John Miller', 'john.miller@outlook.com', '+1-555-012-7722', 'unActive', NOW(), NOW())
+  ('44444444-4444-4444-a444-444444444444', 'b1111111-1111-4111-a111-111111111111', 'CUST-2026-0001', 'Acme Corporation', 'billing@acme.com', '+1-555-019-2834', 'Active', NOW(), NOW()),
+  ('55555555-5555-4555-a555-555555555555', 'b1111111-1111-4111-a111-111111111111', 'CUST-2026-0002', 'Jane Doe', 'jane.doe@gmail.com', '+1-555-014-9988', 'unActive', NOW(), NOW()),
+  ('66666666-6666-4666-a666-666666666666', 'b2222222-2222-4222-a222-222222222222', 'CUST-2026-0003', 'John Miller', 'john.miller@outlook.com', '+1-555-012-7722', 'unActive', NOW(), NOW())
 ON DUPLICATE KEY UPDATE name = VALUES(name), contactEmail = VALUES(contactEmail), phone = VALUES(phone), status = VALUES(status);

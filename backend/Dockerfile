@@ -5,7 +5,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-COPY . .
+COPY src ./src
+COPY docs ./docs
+COPY tsconfig.json ./tsconfig.json
 RUN npm run build
 
 FROM node:18-alpine AS runner
@@ -26,6 +28,6 @@ USER node
 EXPOSE 7123
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://localhost:7123/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+  CMD wget --no-verbose --tries=1 --spider http://localhost:7123/health || exit 1
 
 CMD ["node", "dist/index.js"]
