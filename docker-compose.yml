@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: fieldsync-db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: fieldsync_db
+      MYSQL_USER: fieldsync_user
+      MYSQL_PASSWORD: fieldsync_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/src/config/schema-init.sql:/docker-entrypoint-initdb.d/1-schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: fieldsync-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: fieldsync-api
+    ports:
+      - "7123:7123"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: "7123"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: fieldsync_user
+      DB_PASSWORD: fieldsync_password
+      DB_NAME: fieldsync_db
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      JWT_SECRET: production-secret-key-2026
+
+volumes:
+  mysql_data:
+  redis_data:
