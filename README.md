@@ -195,3 +195,12 @@ Validation and domain errors use this shape; unexpected errors return only the g
 Before production, replace development header-based user context with authenticated identity and branch membership checks. Restrict CORS to trusted origins, authenticate payment-provider callbacks (for example with signed webhook verification), provision least-privilege database credentials, and add/verify database constraints and migrations. In particular, keep `payments.idempotencyKey` unique in the database as a final safeguard for writers that do not use this API's advisory lock.
 
 Rotate development credentials before sharing environments and avoid logging secrets or full callback payloads.
+
+## 🚀 Deployment & Orchestration Setup
+
+This project is fully containerized and configured for multi-environment production deployment.
+
+### 1. Local Orchestration (Docker Compose)
+To launch the complete stack locally (Database, Redis, API, and Frontend):
+```bash
+docker compose up --build -d
