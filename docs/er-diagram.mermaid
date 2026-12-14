@@ -1,0 +1,150 @@
+erDiagram
+  BRANCHES {
+    char36 id PK
+    varchar name
+    varchar code UK
+    varchar region
+    varchar status
+    datetime createdAt
+    datetime updatedAt
+  }
+  USERS {
+    varchar36 id PK
+    char36 branchId FK
+    varchar email UK
+    varchar passwordHash
+    varchar fullName
+    varchar role
+    boolean isActive
+    varchar status
+    datetime createdAt
+    datetime updatedAt
+  }
+  CUSTOMERS {
+    char36 id PK
+    char36 branchId FK
+    varchar customerNumber
+    varchar name
+    varchar contactEmail
+    varchar status
+    datetime createdAt
+    datetime updatedAt
+  }
+  ADDRESSES {
+    char36 id PK
+    char36 customerId FK
+    varchar addressLine1
+    varchar addressLine2
+    varchar city
+    varchar region
+    varchar postalCode
+    char2 country
+    boolean isPrimary
+    varchar status
+    datetime createdAt
+    datetime updatedAt
+  }
+  PLANS {
+    char36 id PK
+    char36 branchId FK
+    varchar code
+    varchar name
+    decimal price
+    text benefitsSummary
+    varchar status
+    datetime createdAt
+    datetime updatedAt
+  }
+  SERVICES {
+    char36 id PK
+    char36 customerId FK
+    char36 branchId FK
+    char36 addressId FK
+    char36 planId FK
+    decimal purchasedPrice
+    varchar purchasedPlanName
+    varchar purchasedPlanCode
+    text purchasedBenefitsSummary
+    varchar status
+    boolean installationSatisfied
+    boolean paymentSatisfied
+    boolean overrideApproved
+    varchar overrideByUserId FK
+    text overrideReason
+    datetime overrideApprovedAt
+    datetime activatedAt
+    int version
+    datetime createdAt
+    datetime updatedAt
+  }
+  INSTALLATION_JOBS {
+    char36 id PK
+    char36 serviceId FK
+    char36 customerId FK
+    char36 branchId FK
+    char36 addressId FK
+    varchar36 assignedEngineerId FK
+    varchar status
+    datetime scheduledDate
+    datetime completedAt
+    text evidencePhotoUrl
+    text engineerNotes
+    char36 offlineSyncId UK
+    datetime syncedAt
+    int version
+    datetime createdAt
+    datetime updatedAt
+  }
+  JOB_MATERIALS {
+    char36 id PK
+    char36 jobId FK
+    varchar itemType
+    varchar itemName
+    varchar serialNumber
+    int quantity
+    datetime createdAt
+  }
+  PAYMENTS {
+    char36 id PK
+    char36 customerId FK
+    char36 branchId FK
+    char36 serviceId FK
+    decimal amount
+    varchar status
+    varchar provider
+    varchar providerTransactionId
+    varchar idempotencyKey UK
+    datetime processedAt
+    datetime createdAt
+    datetime updatedAt
+  }
+  AUDIT_RECORDS {
+    char36 id PK
+    char36 branchId FK
+    varchar actorId
+    varchar action
+    varchar entityType
+    varchar entityId
+    json details
+    varchar ipAddress
+    datetime createdAt
+  }
+
+  BRANCHES ||--o{ USERS : contains
+  BRANCHES ||--o{ CUSTOMERS : owns
+  BRANCHES ||--o{ PLANS : offers
+  BRANCHES ||--o{ SERVICES : scopes
+  BRANCHES ||--o{ INSTALLATION_JOBS : scopes
+  BRANCHES ||--o{ PAYMENTS : scopes
+  BRANCHES ||--o{ AUDIT_RECORDS : records
+  CUSTOMERS ||--o{ ADDRESSES : has
+  CUSTOMERS ||--o{ SERVICES : subscribes
+  ADDRESSES ||--o{ SERVICES : serves
+  PLANS ||--o{ SERVICES : snapshots
+  USERS o|--o{ SERVICES : approves_override
+  SERVICES ||--o| INSTALLATION_JOBS : schedules
+  USERS o|--o{ INSTALLATION_JOBS : assigned_to
+  INSTALLATION_JOBS ||--o{ JOB_MATERIALS : consumes
+  SERVICES ||--o{ PAYMENTS : receives
+  CUSTOMERS ||--o{ PAYMENTS : pays
+  CUSTOMERS }o--o{ PLANS : enrolls_through_services

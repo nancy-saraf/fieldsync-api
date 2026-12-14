@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist-tests",
+    "incremental": false
+  },
+  "include": ["tests/edge-cases.test.ts"],
+  "exclude": ["node_modules", "dist", "dist-tests"]
+}
