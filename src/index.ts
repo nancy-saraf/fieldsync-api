@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import swaggerUi from "swagger-ui-express";
 import { parse as parseYaml } from "yaml";
+import authRoutes from "./routes/auth.routes";
 import apiRouter from "./routes/api.router";
 import {
   errorMiddleware,
@@ -35,7 +36,7 @@ function logStartupStatus(): void {
   console.log(`Health check available at http://localhost:${port}/health`);
   console.log(`Swagger UI available at http://localhost:${port}/api-docs`);
 }
-
+app.use("/api/auth", authRoutes);
 app.get("/health", healthCheck);
 app.use("/api", apiRouter);
 app.get("/api-docs.json", (_req, res) => {
