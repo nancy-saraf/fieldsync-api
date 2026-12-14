@@ -19,6 +19,7 @@ tags:
   - name: Services
   - name: Installations
   - name: Payments
+  - name: Authentication
 paths:
   /health:
     get:
@@ -37,6 +38,86 @@ paths:
                   status:
                     type: string
                     example: ok
+
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: User authentication (Login)
+      description: Authenticates user credentials and returns a JWT token along with user profile and branch scope.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: sarah.office@fieldsync.com
+                password:
+                  type: string
+                  example: password123
+      responses:
+        "200":
+          description: Successful authentication.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, user]
+                properties:
+                  token:
+                    type: string
+                    description: JWT bearer token for subsequent requests.
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                  user:
+                    type: object
+                    required: [id, email, fullName, role, branchId, branchName]
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        example: u2222222-2222-4222-b222-222222222222
+                      email:
+                        type: string
+                        format: email
+                        example: sarah.office@fieldsync.com
+                      fullName:
+                        type: string
+                        example: Sarah Connor
+                      role:
+                        type: string
+                        enum: [Admin, OfficeStaff, FieldEngineer]
+                        example: OfficeStaff
+                      branchId:
+                        type: string
+                        format: uuid
+                        example: b1111111-1111-4111-a111-111111111111
+                      branchName:
+                        type: string
+                        example: North Regional Hub
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid email or password.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                error: Invalid email or password.
+        "403":
+          description: User account is inactive or suspended.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
 
   /api/customers:
     get:
